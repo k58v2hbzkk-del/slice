@@ -63,10 +63,14 @@ export function friendlyName(name: string, kind: Kind): string {
 /** Which issuer a tokenized stock comes from, from its name/symbol. */
 export function issuerOf(name: string, symbol: string): string | undefined {
   const s = `${name} ${symbol}`.toLowerCase()
-  if (/xstock/.test(s) || /x$/.test(symbol.toLowerCase())) return 'xStocks (Backed)'
-  if (/ondo/.test(s) || /on$/.test(symbol.toLowerCase())) return 'Ondo'
-  if (/securitize/.test(s)) return 'Securitize'
+  const sym = symbol.toLowerCase()
+  // Issuer named in the token's name wins over ticker guesses (e.g. SpaceX "SPCX" is Backpack, not xStocks)
   if (/backpack/.test(s)) return 'Backpack Securities'
+  if (/securitize/.test(s)) return 'Securitize'
+  if (/xstock/.test(s)) return 'xStocks (Backed)'
+  if (/ondo/.test(s)) return 'Ondo'
+  if (/x$/.test(sym)) return 'xStocks (Backed)'
+  if (/on$/.test(sym)) return 'Ondo'
   return undefined
 }
 

@@ -2,7 +2,7 @@
 
 **Gift someone a slice of Apple, gold or Bitcoin, as a link.**
 
-Giving someone a piece of a stock usually means they need a broker account, an ID check, a supported bank and the right country. Slice turns it into a gift link: you pick a slice, pay in your own currency, wrap it with a note and a card, and share the link on WhatsApp, X or Telegram. Whoever opens it unwraps it, sees what it is in plain words, and keeps it in any Solana wallet. They don't need any SOL to claim it.
+Giving someone a piece of a stock usually means they need a broker account, an ID check, a supported bank and the right country. Slice turns it into a gift link: you pick a slice, choose the amount in your own currency (you pay in SOL from your Solana wallet and it's swapped into the gift on the way), wrap it with a note and a card, and share the link on WhatsApp, X or Telegram. Whoever opens it unwraps it, sees what it is in plain words, and keeps it in any Solana wallet. They don't need any SOL to claim it.
 
 - **Live app:** https://slice-kjgf.onrender.com
 - **Track:** Consumer Apps · Long Tail (CoinGecko API × Superteam)
