@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: slice
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: COINGECKO_API_KEY
+        sync: false
+      - key: COINGECKO_API_URL
+        value: https://pro-api.coingecko.com/api/v3
+      - key: NODE_VERSION
+        value: "22"
