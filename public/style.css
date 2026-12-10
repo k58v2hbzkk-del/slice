@@ -85,7 +85,7 @@ input:focus, textarea:focus { border-color: var(--ink) }
 
 /* gift card */
 .giftcard { position: relative; overflow: hidden; background: var(--bg); color: #fff; border-radius: 26px; padding: 22px 22px 20px; min-height: 180px; box-shadow: 0 20px 40px rgba(23, 20, 15, .15) }
-.giftcard::before { content: ""; position: absolute; left: 0; right: 0; top: 58%; height: 16px; background: var(--rb); opacity: .9 }
+.giftcard::before { content: ""; position: absolute; left: calc(72% - 15px); top: -14px; width: 46px; height: 46px; border: 9px solid var(--rb); border-radius: 50%; opacity: .9 }
 .giftcard::after { content: ""; position: absolute; top: 0; bottom: 0; left: 72%; width: 16px; background: var(--rb); opacity: .9 }
 .giftcard > * { position: relative; z-index: 1 }
 .gc-e { font-size: 34px }

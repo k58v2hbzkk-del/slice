@@ -53,7 +53,7 @@ ${i}`)}return hr(r,"sendTransaction",[t,{encoding:"base64",skipPreflight:!0,maxR
     <div class="themes">${Object.entries(en).map(([E,A])=>`<button class="theme ${E===l?"on":""}" data-t="${E}" style="--bg:${A.bg};--rb:${A.ribbon}">${A.emoji}<span>${A.label}</span></button>`).join("")}</div>
     <div class="preview" id="preview"></div>
     <button id="wrap" class="cta">Wrap it \u{1F381}</button>
-    <p class="fine">You pay in SOL from your wallet${e.mint==="native"?"":` and it is swapped to ${be(e.name)} on the way`}. A tiny network fee (\u2248 0.0035 SOL) rides along so your friend can claim for free. ${Bs}</p>
+    <p class="fine">You pay in SOL from your wallet${e.mint==="native"?"":` and it is swapped to ${be(e.name)} on the way`}. ${e.mint==="native"?"A tiny network fee (\u2248 0.000005 SOL)":"A small network fee (\u2248 0.0035 SOL)"} rides along so your friend can claim for free. ${Bs}</p>
   </section>`);let h=pe("#amt"),b=()=>{let E=en[l],A=parseFloat(h.value.replace(/,/g,""))||0;pe("#preview").innerHTML=`<div class="giftcard" style="--bg:${E.bg};--rb:${E.ribbon}"><div class="gc-e">${E.emoji}</div>
       <div class="gc-to">${be(pe("#to").value||"Friend")}</div>
       <div class="gc-v">${kr(A)} of ${be(e.name)}</div>

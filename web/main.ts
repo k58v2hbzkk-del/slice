@@ -187,7 +187,7 @@ async function sendPage() {
     <div class="themes">${Object.entries(THEMES).map(([k, t]) => `<button class="theme ${k === theme ? 'on' : ''}" data-t="${k}" style="--bg:${t.bg};--rb:${t.ribbon}">${t.emoji}<span>${t.label}</span></button>`).join('')}</div>
     <div class="preview" id="preview"></div>
     <button id="wrap" class="cta">Wrap it 🎁</button>
-    <p class="fine">You pay in SOL from your wallet${g.mint === 'native' ? '' : ` and it is swapped to ${esc(g.name)} on the way`}. A tiny network fee (≈ 0.0035 SOL) rides along so your friend can claim for free. ${ATTR}</p>
+    <p class="fine">You pay in SOL from your wallet${g.mint === 'native' ? '' : ` and it is swapped to ${esc(g.name)} on the way`}. ${g.mint === 'native' ? 'A tiny network fee (≈ 0.000005 SOL)' : 'A small network fee (≈ 0.0035 SOL)'} rides along so your friend can claim for free. ${ATTR}</p>
   </section>`)
 
   const amt = $<HTMLInputElement>('#amt')
