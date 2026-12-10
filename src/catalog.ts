@@ -75,6 +75,12 @@ export function baseTicker(symbol: string): string {
   return symbol.toUpperCase().replace(/(X|ON|B)$/, '')
 }
 
+const SHORT: Record<string, string> = {
+  'Take-Two Interactive Software': 'Take-Two',
+  'Berkshire Hathaway': 'Berkshire',
+  SP500: 'S&P 500',
+}
+
 let shelf: Gift[] = []
 let builtAt = 0
 let building: Promise<Gift[]> | null = null
@@ -188,22 +194,25 @@ async function build(): Promise<Gift[]> {
 /** One entry per stock (the most liquid issuer), favourites first, then crypto, gold, cash. */
 export function rankShelf(gifts: Gift[]): Gift[] {
   const bestStock = new Map<string, Gift>()
-  for (const g of gifts.filter((g) => g.kind === 'stock')) {
-    const key = baseTicker(g.symbol)
+  // Skip gold funds (real gold has its own card), preferred shares and other odd lines.
+  const plain = (g: Gift) => !/\bgold\b|preferred|variable|\bpp\b|warrant|\bnote\b/i.test(`${g.name} ${g.fullName}`)
+  for (const g of gifts.filter((g) => g.kind === 'stock' && plain(g))) {
+    // One card per company, even when two issuers or tickers exist (e.g. SpaceX)
+    const key = g.name.toLowerCase()
     const cur = bestStock.get(key)
     if (!cur || (g.liquidityUsd ?? 0) > (cur.liquidityUsd ?? 0)) bestStock.set(key, g)
   }
   const stocks = [...bestStock.entries()]
     .sort(([a, ga], [b, gb]) => {
-      const fa = FAVOURITES.indexOf(a)
-      const fb = FAVOURITES.indexOf(b)
+      const fa = FAVOURITES.indexOf(baseTicker(ga.symbol))
+      const fb = FAVOURITES.indexOf(baseTicker(gb.symbol))
       if (fa !== -1 || fb !== -1) return (fa === -1 ? 99 : fa) - (fb === -1 ? 99 : fb)
       return (gb.liquidityUsd ?? 0) - (ga.liquidityUsd ?? 0)
     })
-    .map(([, g]) => g)
-    .slice(0, 24)
+    .map(([, g]) => ({ ...g, name: SHORT[g.name] ?? g.name }))
+    .slice(0, 14)
   const goldBest = gifts.filter((g) => g.kind === 'gold').sort((a, b) => (b.liquidityUsd ?? 0) - (a.liquidityUsd ?? 0))[0]
-  const crypto = gifts.filter((g) => g.kind === 'crypto')
+  const crypto = gifts.filter((g) => g.kind === 'crypto').sort((a) => (a.name === 'Bitcoin' ? -1 : 1))
   const cash = gifts.filter((g) => g.kind === 'cash')
   // Shelf order: two favourite stocks, gold, bitcoin, then the rest
   return [...stocks.slice(0, 2), ...(goldBest ? [goldBest] : []), ...crypto, ...stocks.slice(2), ...cash]
