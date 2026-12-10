@@ -85,7 +85,7 @@ document.addEventListener('click', (e) => {
   if (a) { e.preventDefault(); go(a.getAttribute('href')!) }
 })
 
-function shell(inner: string, opts: { bare?: boolean } = {}) {
+function shell(inner: string, opts: { bare?: boolean; wide?: boolean } = {}) {
   const net = store.net
   app.innerHTML = `
   ${opts.bare ? '' : `<header class="top">
@@ -96,7 +96,7 @@ function shell(inner: string, opts: { bare?: boolean } = {}) {
     </div>
   </header>
   ${net === 'devnet' ? `<div class="testbar">Test mode: free test SOL, nothing real moves. <button id="faucet">Get free test SOL</button> <button id="realmode">Switch to real gifts</button></div>` : ''}`}
-  <main>${inner}</main>
+  <main class="${opts.wide ? 'wide' : ''}">${inner}</main>
   <footer>${ATTR} · Built on Solana${location.pathname.startsWith('/g') ? '' : ` · <button class="linkish" id="modeflip">${net === 'devnet' ? 'Real gifts' : 'Try free (test mode)'}</button>`}</footer>`
   $('#cur')?.addEventListener('change', (e) => { store.cur = (e.target as HTMLSelectElement).value; route() })
   $('#realmode')?.addEventListener('click', () => { store.net = 'mainnet'; route() })
@@ -106,21 +106,48 @@ function shell(inner: string, opts: { bare?: boolean } = {}) {
 
 // ---------------- home ----------------
 async function home() {
+  const steps = [
+    ['01', 'Pick a slice', 'Apple, gold, Bitcoin and more, priced live in your own money.'],
+    ['02', 'Wrap it', 'Add their name, a note and a card for the moment.'],
+    ['03', 'Send the link', 'Drop it in WhatsApp, X or Telegram. No account needed.'],
+    ['04', 'They unwrap it', 'One tap and it is theirs to keep. No bank, no broker, any country.'],
+  ]
   shell(`
-  <section class="hero">
-    <h1>Give someone a slice of <span class="rot" id="rot">Apple</span>.</h1>
-    <p class="sub">Send a real piece of a stock, gold or crypto as a link. They open it, they own it. No bank, no broker, any country.</p>
+  <section class="stage" id="stage">
+    <div class="pin">
+      <canvas id="gl" aria-hidden="true"></canvas>
+      <div class="hero">
+        <p class="eyebrow">Gifts that grow · on Solana</p>
+        <h1>Give a slice<br>of <span class="rot" id="rot">Apple</span>.</h1>
+        <a href="#shelf" class="btn" id="go">Send a gift</a>
+      </div>
+      <div class="steps">${steps.map(([n, t, d], i) => `<div class="step ${i ? '' : 'on'}" data-i="${i}"><b>${n}</b><div><h3>${t}</h3><p>${d}</p></div></div>`).join('')}</div>
+      <div class="hint">Scroll</div>
+    </div>
   </section>
-  <section><div class="shelf" id="shelf">${'<div class="card sk"></div>'.repeat(6)}</div></section>
-  <section class="how">
-    <div><b>1</b><span>Pick a gift and an amount in your own currency</span></div>
-    <div><b>2</b><span>Wrap it with a note and share the link on WhatsApp, X or Telegram</span></div>
-    <div><b>3</b><span>They tap, unwrap and keep it, even with no crypto experience</span></div>
-  </section>`)
+  <section class="shelfwrap">
+    <div class="shead"><h2>Pick a slice</h2><p>Live prices · ${ATTR}</p></div>
+    <div class="shelf" id="shelf">${'<div class="card sk"></div>'.repeat(6)}</div>
+  </section>`, { wide: true })
   const words = ['Apple', 'gold', 'Tesla', 'Bitcoin', 'Nvidia']
   let i = 0
   const rot = $('#rot')
-  const timer = setInterval(() => { if (!document.body.contains(rot)) return clearInterval(timer); rot.textContent = words[++i % words.length] }, 1800)
+  const timer = setInterval(() => {
+    if (!document.body.contains(rot)) return clearInterval(timer)
+    rot.classList.add('out')
+    setTimeout(() => { rot.textContent = words[++i % words.length]; rot.classList.remove('out') }, 220)
+  }, 2000)
+  $('#go').addEventListener('click', (e) => { e.preventDefault(); $('#shelf').scrollIntoView({ behavior: 'smooth' }) })
+  const stepEls = Array.from(app.querySelectorAll<HTMLElement>('.step'))
+  try {
+    const { mountStage } = await import('./stage')
+    mountStage($('#stage'), $('#gl') as HTMLCanvasElement, (n) => {
+      stepEls.forEach((el, j) => el.classList.toggle('on', j === n))
+      $('#stage').classList.toggle('moved', n > 0)
+    })
+  } catch {
+    $('#stage').classList.add('nogl')
+  }
   await renderShelf()
 }
 
