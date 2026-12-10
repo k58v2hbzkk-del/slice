@@ -8,7 +8,7 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 
 const seg = (p: number, a: number, b: number) => ease(clamp((p - a) / (b - a)))
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
-export function mountStage(host: HTMLElement, canvas: HTMLCanvasElement, onStep: (i: number) => void) {
+export function mountStage(host: HTMLElement, canvas: HTMLCanvasElement, onStep: (i: number) => void, manual = false) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -133,11 +133,13 @@ export function mountStage(host: HTMLElement, canvas: HTMLCanvasElement, onStep:
     return { rise, coin, box }
   }
 
-  function frame(now: number) {
-    raf = requestAnimationFrame(frame)
-    if (!visible) return
-    if (!document.body.contains(canvas)) return stop()
-    shown += (target - shown) * 0.09
+  function frame(now: number, forced?: number) {
+    if (forced == null) {
+      raf = requestAnimationFrame((n) => frame(n))
+      if (!visible) return
+      if (!document.body.contains(canvas)) return stop()
+      shown += (target - shown) * 0.09
+    } else shown = forced
     const p = shown, time = (now - t0) / 1000
     const { rise, coin, box } = shape(p, time)
 
@@ -187,6 +189,10 @@ export function mountStage(host: HTMLElement, canvas: HTMLCanvasElement, onStep:
     renderer.dispose()
   }
   onScroll()
-  raf = requestAnimationFrame(frame)
+  if (manual) {
+    t0 = 0
+    return Object.assign(stop, { draw: (p: number, time: number) => frame(time * 1000, p) })
+  }
+  raf = requestAnimationFrame((n) => frame(n))
   return stop
 }
