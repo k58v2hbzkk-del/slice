@@ -19,7 +19,7 @@ const app = $('#app')
 const store = {
   get net(): Net { return (localStorage.getItem('slice.net') as Net) || 'mainnet' },
   set net(n: Net) { localStorage.setItem('slice.net', n) },
-  get cur(): string { return localStorage.getItem('slice.cur') || guessCurrency() },
+  get cur(): string { return localStorage.getItem('slice.cur') || 'usd' },
   set cur(c: string) { localStorage.setItem('slice.cur', c) },
   get mine(): { link: string; meta: Meta }[] { try { return JSON.parse(localStorage.getItem('slice.mine') || '[]') } catch { return [] } },
   addMine(x: { link: string; meta: Meta }) { try { localStorage.setItem('slice.mine', JSON.stringify([x, ...this.mine].slice(0, 100))) } catch { /* private mode */ } },
